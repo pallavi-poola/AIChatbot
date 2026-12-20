@@ -1,5 +1,6 @@
 
 import streamlit as st
+import re
 
 st.set_page_config(
     page_title="Smart Learning Chatbot",
@@ -10,41 +11,334 @@ st.set_page_config(
 st.title("🤖 Smart Learning Chatbot")
 st.write("Your personal programming learning assistant.")
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-if "total_questions" not in st.session_state:
-    st.session_state.total_questions = 0
-
-if "quiz_attempts" not in st.session_state:
-    st.session_state.quiz_attempts = 0
-
-if "correct_answers" not in st.session_state:
-    st.session_state.correct_answers = 0
-
-if "score" not in st.session_state:
-    st.session_state.score = 0
-
-if "question_number" not in st.session_state:
-    st.session_state.question_number = 0
-
-if "quiz_started" not in st.session_state:
-    st.session_state.quiz_started = False
-
-if "quiz_completed" not in st.session_state:
-    st.session_state.quiz_completed = False
-
-knowledge = {
-    "python": "Python is a high-level programming language used in web development, automation, AI and data science.",
-    "variable": "A variable stores data. Example: name = 'Pallavi'.",
-    "loop": "Loops execute a block of code repeatedly. Python supports for and while loops.",
-    "function": "A function is a reusable block of code created using the def keyword.",
-    "java": "Java is an object-oriented programming language.",
-    "artificial intelligence": "AI enables computers to perform tasks that normally require human intelligence.",
-    "machine learning": "Machine Learning allows computers to learn patterns from data.",
-    "data science": "Data Science involves collecting, analysing and interpreting data."
+# Session state
+defaults = {
+    "messages": [],
+    "total_questions": 0,
+    "quiz_attempts": 0,
+    "correct_answers": 0,
+    "score": 0,
+    "question_number": 0,
+    "quiz_started": False,
+    "quiz_completed": False
 }
 
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
+
+# Knowledge database
+knowledge = {
+    "python": {
+        "keywords": ["python", "python language", "python programming"],
+        "response": """
+### Python Programming
+
+Python is a high-level, interpreted programming language.
+
+**Features:**
+- Easy-to-read syntax
+- Dynamically typed
+- Object-oriented
+- Large standard library
+- Supports automation, AI and data science
+
+**Example:**
+
+```python
+print("Hello, World!")
+```
+
+**Applications:**
+1. Web development
+2. Artificial Intelligence
+3. Machine Learning
+4. Data Science
+5. Automation
+"""
+    },
+
+    "variables": {
+        "keywords": ["variable", "variables"],
+        "response": """
+### Variables in Python
+
+A variable is a named location used to store data.
+
+**Example:**
+
+```python
+name = "Pallavi"
+age = 20
+marks = 85.5
+
+print(name)
+print(age)
+print(marks)
+```
+
+Python automatically identifies the data type.
+"""
+    },
+
+    "data types": {
+        "keywords": ["data type", "data types", "datatype"],
+        "response": """
+### Python Data Types
+
+Python has several built-in data types.
+
+1. int - Integer numbers
+2. float - Decimal numbers
+3. str - Text
+4. bool - True or False
+5. list - Ordered, changeable collection
+6. tuple - Ordered, unchangeable collection
+7. dict - Key-value pairs
+8. set - Collection of unique values
+
+**Example:**
+
+```python
+age = 20
+price = 99.5
+name = "Pallavi"
+is_student = True
+```
+"""
+    },
+
+    "loops": {
+        "keywords": ["loop", "loops", "for loop", "while loop"],
+        "response": """
+### Loops in Python
+
+Loops execute a block of code repeatedly.
+
+**Types of loops:**
+
+1. For loop
+2. While loop
+
+**For loop example:**
+
+```python
+for i in range(1, 6):
+    print(i)
+```
+
+**While loop example:**
+
+```python
+i = 1
+
+while i <= 5:
+    print(i)
+    i += 1
+```
+"""
+    },
+
+    "functions": {
+        "keywords": ["function", "functions", "def keyword"],
+        "response": """
+### Functions in Python
+
+A function is a reusable block of code.
+
+We define functions using the `def` keyword.
+
+**Example:**
+
+```python
+def greet():
+    print("Hello Pallavi!")
+
+greet()
+```
+
+**Advantages:**
+- Code reusability
+- Better organisation
+- Easy debugging
+- Less repetition
+"""
+    },
+
+    "java": {
+        "keywords": ["java", "java programming"],
+        "response": """
+### Java Programming
+
+Java is a high-level, object-oriented programming language.
+
+**Features:**
+- Platform independent
+- Object-oriented
+- Secure
+- Robust
+- Supports multithreading
+
+**Example:**
+
+```java
+class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello World");
+    }
+}
+```
+"""
+    },
+
+    "artificial intelligence": {
+        "keywords": ["artificial intelligence", "what is ai", " ai "],
+        "response": """
+### Artificial Intelligence
+
+Artificial Intelligence (AI) is a field of computer science that develops systems capable of performing tasks that normally require human intelligence.
+
+**Applications:**
+1. Virtual assistants
+2. Recommendation systems
+3. Image recognition
+4. Language processing
+5. Robotics
+
+AI is used in many modern industries.
+"""
+    },
+
+    "machine learning": {
+        "keywords": ["machine learning", "ml"],
+        "response": """
+### Machine Learning
+
+Machine Learning is a branch of Artificial Intelligence.
+
+It allows computers to learn patterns from data and make predictions.
+
+**Types:**
+
+1. Supervised Learning
+2. Unsupervised Learning
+3. Reinforcement Learning
+
+**Applications:**
+- Email spam detection
+- Recommendation systems
+- Weather prediction
+- Image classification
+"""
+    },
+
+    "data science": {
+        "keywords": ["data science", "data scientist"],
+        "response": """
+### Data Science
+
+Data Science is the process of collecting, analysing and interpreting data.
+
+**Main steps:**
+
+1. Data collection
+2. Data cleaning
+3. Data analysis
+4. Data visualisation
+5. Decision making
+
+**Popular tools:**
+- Python
+- SQL
+- Excel
+- Power BI
+- Pandas
+"""
+    },
+
+    "oops": {
+        "keywords": ["oops", "object oriented programming", "oop"],
+        "response": """
+### Object-Oriented Programming
+
+OOP is a programming approach based on objects and classes.
+
+**Four main principles:**
+
+1. Encapsulation
+2. Inheritance
+3. Polymorphism
+4. Abstraction
+
+OOP helps organise and reuse code.
+"""
+    }
+}
+
+def normalize(text):
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return " " + " ".join(text.split()) + " "
+
+def get_response(user_message):
+    message = normalize(user_message)
+
+    if any(word in message for word in [
+        " hello ", " hi ", " hey ", " good morning ",
+        " good afternoon "
+    ]):
+        return "Hello! 👋 Welcome to Smart Learning Chatbot. Ask me about Python, Java, AI or programming!"
+
+    if " thank " in message or "thanks" in message:
+        return "You're welcome! Keep learning and practising. 😊"
+
+    if " who are you " in message or " your name " in message:
+        return "I am Smart Learning Chatbot, a rule-based educational assistant built using Python and Streamlit."
+
+    for topic, details in knowledge.items():
+        for keyword in details["keywords"]:
+            if normalize(keyword) in message:
+                return details["response"]
+
+    return """
+I couldn't identify that topic yet.
+
+Try asking me:
+
+- What is Python?
+- Explain variables.
+- What are data types?
+- Explain loops.
+- What are functions?
+- What is Java?
+- Explain Artificial Intelligence.
+- What is Machine Learning?
+- What is Data Science?
+- Explain OOP.
+"""
+
+# Sidebar
+with st.sidebar:
+    st.header("📚 Learning Topics")
+
+    for topic in knowledge:
+        st.write("• " + topic.title())
+
+    st.divider()
+
+    if st.button("🗑️ Clear Chat"):
+        st.session_state.messages = []
+        st.session_state.total_questions = 0
+        st.rerun()
+
+    if st.button("🔄 Restart Quiz"):
+        st.session_state.score = 0
+        st.session_state.question_number = 0
+        st.session_state.quiz_started = True
+        st.session_state.quiz_completed = False
+        st.rerun()
+
+# Quiz questions
 quiz_questions = [
     {
         "question": "Which keyword defines a function in Python?",
@@ -78,43 +372,7 @@ quiz_questions = [
     }
 ]
 
-def get_response(user_message):
-    message = user_message.lower()
-
-    for keyword, response in knowledge.items():
-        if keyword in message:
-            return response
-
-    if "hello" in message or "hi" in message:
-        return "Hello! Welcome to Smart Learning Chatbot."
-
-    if "thank" in message:
-        return "You're welcome! Keep learning."
-
-    return (
-        "I don't know that topic yet. "
-        "Try Python, Java, variables, loops, functions, AI or Data Science."
-    )
-
-with st.sidebar:
-    st.header("📚 Learning Topics")
-
-    for topic in knowledge:
-        st.write("- " + topic.title())
-
-    st.divider()
-
-    if st.button("🗑️ Clear Chat"):
-        st.session_state.messages = []
-        st.rerun()
-
-    if st.button("🔄 Restart Quiz"):
-        st.session_state.score = 0
-        st.session_state.question_number = 0
-        st.session_state.quiz_started = True
-        st.session_state.quiz_completed = False
-        st.rerun()
-
+# Tabs
 chat_tab, quiz_tab, dashboard_tab = st.tabs(
     ["💬 Chatbot", "🧠 Quiz Mode", "📊 Dashboard"]
 )
@@ -124,9 +382,11 @@ with chat_tab:
 
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
-            st.write(message["content"])
+            st.markdown(message["content"])
 
-    user_input = st.chat_input("Ask something about programming...")
+    user_input = st.chat_input(
+        "Ask about Python, Java, AI or programming..."
+    )
 
     if user_input:
         st.session_state.total_questions += 1
@@ -164,10 +424,10 @@ with chat_tab:
         )
 
 with quiz_tab:
-    st.subheader("Test Your Knowledge")
+    st.subheader("🧠 Test Your Knowledge")
 
     if not st.session_state.quiz_started:
-        st.write("Take a quiz to test your Python and AI knowledge.")
+        st.write("Take a quiz to test your programming knowledge.")
 
         if st.button("🚀 Start Quiz"):
             st.session_state.quiz_started = True
@@ -202,8 +462,7 @@ with quiz_tab:
             if answer == question["answer"]:
                 st.session_state.score += 1
                 st.session_state.correct_answers += 1
-                st.success("Correct answer!")
-
+                st.success("Correct answer! 🎉")
             else:
                 st.error(
                     "Correct answer: " + question["answer"]
@@ -234,10 +493,8 @@ with quiz_tab:
         if percentage >= 80:
             st.balloons()
             st.write("Excellent performance!")
-
         elif percentage >= 50:
             st.write("Good work! Keep practising.")
-
         else:
             st.write("Keep learning. You can improve!")
 
@@ -249,45 +506,31 @@ with quiz_tab:
             st.rerun()
 
 with dashboard_tab:
-    st.subheader("📊 Your Learning Dashboard")
+    st.subheader("📊 Learning Dashboard")
 
     col1, col2, col3 = st.columns(3)
 
-    with col1:
-        st.metric(
-            "Questions Asked",
-            st.session_state.total_questions
-        )
-
-    with col2:
-        st.metric(
-            "Quiz Attempts",
-            st.session_state.quiz_attempts
-        )
-
-    with col3:
-        st.metric(
-            "Correct Answers",
-            st.session_state.correct_answers
-        )
+    col1.metric("Questions Asked", st.session_state.total_questions)
+    col2.metric("Quiz Attempts", st.session_state.quiz_attempts)
+    col3.metric("Correct Answers", st.session_state.correct_answers)
 
     st.divider()
-
-    st.subheader("Learning Summary")
 
     if st.session_state.quiz_attempts > 0:
         accuracy = (
             st.session_state.correct_answers
-            / (st.session_state.quiz_attempts * len(quiz_questions))
+            / (
+                st.session_state.quiz_attempts
+                * len(quiz_questions)
+            )
         ) * 100
 
         st.write(f"Overall quiz accuracy: {accuracy:.1f}%")
         st.progress(min(accuracy / 100, 1.0))
-
     else:
         st.info("Complete your first quiz to see your performance.")
 
-    st.write("Keep asking questions and practising to improve!")
+    st.write("Keep learning and improving every day!")
 
 st.divider()
 
