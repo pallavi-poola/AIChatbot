@@ -2,6 +2,10 @@
 
 A beginner-friendly educational chatbot built using Python and Streamlit. It helps students explore programming concepts, practise quizzes, and track learning progress.
 
+## 🌐 Live Demo
+
+[Click here to use Smart Learning Chatbot](https://aichatbot-mmbz4wdb24lq5wwqn9vyhk.streamlit.app/)
+
 ## 📸 Project Screenshot
 
 ![Smart Learning Chatbot](chatbot_screenshot.png)
@@ -35,27 +39,10 @@ A beginner-friendly educational chatbot built using Python and Streamlit. It hel
 
 ## ⚙️ Installation
 
-Clone the repository:
-
 ```bash
 git clone https://github.com/pallavi-poola/AIChatbot.git
-```
-
-Open the project folder:
-
-```bash
 cd AIChatbot
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
-Run the application:
-
-```bash
 python -m streamlit run app.py
 ```
 
