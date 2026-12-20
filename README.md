@@ -1,16 +1,19 @@
 # 🤖 Smart Learning Chatbot
 
-A beginner-friendly educational chatbot built using Python and Streamlit. It helps students explore programming concepts, practise multiple-choice questions, and track their learning progress.
+A beginner-friendly educational chatbot built using Python and Streamlit. It helps students explore programming concepts, practise quizzes, and track learning progress.
+
+## 📸 Project Screenshot
+
+![Smart Learning Chatbot](chatbot_screenshot.png)
 
 ## 🚀 Features
 
-- 💬 Interactive chatbot interface
-- 📚 Programming topic explanations
-- 🧠 Multiple-choice quiz mode
-- 📊 Learning progress dashboard
-- 📥 Download chat history
-- 🔄 Restart quiz functionality
-- 📈 Quiz score and accuracy tracking
+- Interactive chatbot interface
+- Programming topic explanations
+- Multiple-choice quiz mode
+- Learning progress dashboard
+- Download chat history
+- Quiz score and accuracy tracking
 
 ## 🛠️ Technologies Used
 
@@ -19,7 +22,7 @@ A beginner-friendly educational chatbot built using Python and Streamlit. It hel
 - Git
 - GitHub
 
-## 📖 Learning Topics
+## 📚 Learning Topics
 
 - Python
 - Variables
@@ -32,25 +35,25 @@ A beginner-friendly educational chatbot built using Python and Streamlit. It hel
 
 ## ⚙️ Installation
 
-1. Clone the repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/pallavi-poola/AIChatbot.git
 ```
 
-2. Open the project folder:
+Open the project folder:
 
 ```bash
 cd AIChatbot
 ```
 
-3. Install the required packages:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Run the application:
+Run the application:
 
 ```bash
 python -m streamlit run app.py
@@ -58,7 +61,7 @@ python -m streamlit run app.py
 
 ## 🎯 Project Objective
 
-The objective of this project is to create a simple learning platform where students can explore programming topics, test their knowledge, and monitor their quiz performance.
+To create a simple educational platform where students can explore programming topics, practise questions, and monitor quiz performance.
 
 ## 👩‍💻 Developer
 
